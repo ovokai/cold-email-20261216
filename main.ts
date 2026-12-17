@@ -1,6 +1,6 @@
 // Cold Email Formula Any Sales Team Can Send
 // Zero dependencies: Node built-ins only.
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 // Step 1: Define the reusable formula. Six blanks ({{...}}) are the only
@@ -40,6 +40,11 @@ console.log(`formula ready: ${charCount} characters`);
 // Step 4: Resolve the output directory (grader sets MAKEFUN_OUTPUT_DIR).
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
+// Clear only the contents so reruns are deterministic; never remove or
+// chmod the output directory itself (it may be a grader-provided mount).
+for (const name of readdirSync(outDir)) {
+  rmSync(join(outDir, name), { recursive: true, force: true });
+}
 
 // Step 5: Write entry.txt and make it readable; never touch the dir itself.
 const outPath = join(outDir, "entry.txt");
